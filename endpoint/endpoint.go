@@ -21,7 +21,7 @@ import (
 	"github.com/pritunl/pritunl-endpoint/errortypes"
 	"github.com/pritunl/pritunl-endpoint/nonce"
 	"github.com/pritunl/pritunl-endpoint/utils"
-	"github.com/sirupsen/logrus"
+	"github.com/pritunl/tools/logger"
 	"golang.org/x/crypto/nacl/box"
 )
 
@@ -130,7 +130,7 @@ func Register() (err error) {
 
 	if res.StatusCode != 200 {
 		if res.StatusCode == 404 {
-			logrus.WithFields(logrus.Fields{
+			logger.WithFields(logger.Fields{
 				"error_code": "endpoint_not_found",
 				"error_msg":  "Endpoint does not exist",
 			}).Error("endpoint: Register error")
@@ -138,7 +138,7 @@ func Register() (err error) {
 			errData := &errortypes.ErrorData{}
 			e := json.NewDecoder(res.Body).Decode(errData)
 			if e == nil {
-				logrus.WithFields(logrus.Fields{
+				logger.WithFields(logger.Fields{
 					"error_code": errData.Error,
 					"error_msg":  errData.Message,
 				}).Error("endpoint: Register error")
