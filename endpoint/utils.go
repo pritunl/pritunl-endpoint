@@ -9,7 +9,7 @@ import (
 	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/config"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
-	"github.com/sirupsen/logrus"
+	"github.com/pritunl/tools/logger"
 )
 
 func RegisterCmd() (err error) {
@@ -108,7 +108,7 @@ func RegisterCmd() (err error) {
 		}
 	}
 
-	logrus.WithFields(logrus.Fields{
+	logger.WithFields(logger.Fields{
 		"endpoint_id":       config.Config.Id,
 		"pritunl_zero_host": config.Config.RemoteHosts[0],
 	}).Info("endpoint: Registration key saved")
