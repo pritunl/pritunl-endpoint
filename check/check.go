@@ -10,7 +10,7 @@ import (
 	"github.com/pritunl/pritunl-endpoint/errortypes"
 	"github.com/pritunl/pritunl-endpoint/input"
 	"github.com/pritunl/pritunl-endpoint/stream"
-	"github.com/sirupsen/logrus"
+	"github.com/pritunl/tools/logger"
 )
 
 type checker struct {
@@ -113,7 +113,7 @@ func (c *checker) runCheck(check *stream.Check) (err error) {
 					checkErrStr = shortErr.Error()
 				}
 				if checkErr != nil {
-					logrus.WithFields(logrus.Fields{
+					logger.WithFields(logger.Fields{
 						"error": checkErr,
 					}).Error("check: Check run failed")
 				}
@@ -137,7 +137,7 @@ func (c *checker) runCheck(check *stream.Check) (err error) {
 	case "ping":
 		break
 	default:
-		logrus.WithFields(logrus.Fields{
+		logger.WithFields(logger.Fields{
 			"type": check.Type,
 		}).Warn("check: Ignoring unknown check type")
 	}
@@ -159,7 +159,7 @@ func (c *checker) Run(strm *stream.Stream) {
 		for _, check := range conf.Checks {
 			err := check.Validate()
 			if err != nil {
-				logrus.WithFields(logrus.Fields{
+				logger.WithFields(logger.Fields{
 					"error": err,
 				}).Error("check: Check validate failed")
 				continue
@@ -171,7 +171,7 @@ func (c *checker) Run(strm *stream.Stream) {
 				go func(check *stream.Check) {
 					err := c.runCheck(check)
 					if err != nil {
-						logrus.WithFields(logrus.Fields{
+						logger.WithFields(logger.Fields{
 							"check_id": check.Id,
 							"error":    err,
 						}).Error("check: Failed to run check")
