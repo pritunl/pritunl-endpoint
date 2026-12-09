@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/pritunl/pritunl-endpoint/stream"
-	"github.com/sirupsen/logrus"
+	"github.com/pritunl/tools/logger"
 )
 
 type Input struct {
@@ -23,7 +23,7 @@ func Run() {
 		if in.Startup != nil {
 			err := in.Startup(strm)
 			if err != nil {
-				logrus.WithFields(logrus.Fields{
+				logger.WithFields(logger.Fields{
 					"error": err,
 				}).Error("input: Input startup error")
 			}
@@ -41,7 +41,7 @@ func Run() {
 
 				err := in.Handler(strm)
 				if err != nil {
-					logrus.WithFields(logrus.Fields{
+					logger.WithFields(logger.Fields{
 						"error": err,
 					}).Error("input: Input handler error")
 				}
