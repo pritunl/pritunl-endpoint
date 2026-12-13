@@ -3,6 +3,7 @@ package kmsg
 import (
 	"io"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -12,12 +13,28 @@ import (
 	"github.com/pritunl/pritunl-endpoint/errortypes"
 	"github.com/pritunl/pritunl-endpoint/input"
 	"github.com/pritunl/pritunl-endpoint/stream"
-	"github.com/sirupsen/logrus"
+	"github.com/pritunl/tools/logger"
+)
+
+var (
+	output = make(chan *Kmsg, 4000)
 )
 
 type reader struct {
-	stream   *stream.Stream
 	boottime time.Time
+}
+
+func GetOutput(limit int) (entries []*Kmsg) {
+	for len(entries) < limit {
+		select {
+		case entry := <-output:
+			entries = append(entries, entry)
+		default:
+			return
+		}
+	}
+
+	return
 }
 
 func (r *reader) Handle(msgRaw string) (err error) {
@@ -66,7 +83,7 @@ func (r *reader) Handle(msgRaw string) (err error) {
 
 	doc.Boot = r.boottime.Unix()
 
-	r.stream.Append(doc)
+	output <- doc
 
 	return
 }
@@ -84,14 +101,24 @@ func (r *reader) Read() (err error) {
 	}()
 
 	n := 0
-	buffer := make([]byte, 4096)
+	skipped := 0
+	buffer := make([]byte, 8192)
 
 	for {
 		n, err = file.Read(buffer)
 		if err != nil {
-			if err == io.EOF || err == syscall.EPIPE {
+			if err == io.EOF {
 				err = nil
 				return
+			}
+
+			if pathErr, ok := err.(*os.PathError); ok && skipped < 100 &&
+				(pathErr.Err == syscall.EPIPE ||
+					pathErr.Err == syscall.EINVAL) {
+
+				skipped += 1
+				err = nil
+				continue
 			}
 
 			err = &errortypes.ReadError{
@@ -99,10 +126,11 @@ func (r *reader) Read() (err error) {
 			}
 			return
 		}
+		skipped = 0
 
 		err = r.Handle(string(buffer[:n]))
 		if err != nil {
-			logrus.WithFields(logrus.Fields{
+			logger.WithFields(logger.Fields{
 				"error": err,
 			}).Error("kmsg: Failed to handle kmsg")
 			err = nil
@@ -110,10 +138,8 @@ func (r *reader) Read() (err error) {
 	}
 }
 
-func (r *reader) Run(strm *stream.Stream) {
+func (r *reader) Run() {
 	var err error
-
-	r.stream = strm
 
 	r.boottime, err = GetBoottime()
 	if err != nil {
@@ -123,7 +149,7 @@ func (r *reader) Run(strm *stream.Stream) {
 	for {
 		err = r.Read()
 		if err != nil {
-			logrus.WithFields(logrus.Fields{
+			logger.WithFields(logger.Fields{
 				"error": err,
 			}).Error("kmsg: Input handler error")
 		}
@@ -135,8 +161,12 @@ func (r *reader) Run(strm *stream.Stream) {
 }
 
 func startup(stream *stream.Stream) (err error) {
+	if runtime.GOOS != "linux" {
+		return
+	}
+
 	readr := &reader{}
-	go readr.Run(stream)
+	go readr.Run()
 
 	return
 }
