@@ -2,6 +2,7 @@ package stream
 
 import (
 	"bytes"
+	"compress/flate"
 	"crypto/hmac"
 	"crypto/sha512"
 	"encoding/base64"
@@ -18,7 +19,7 @@ import (
 	"github.com/pritunl/pritunl-endpoint/config"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
 	"github.com/pritunl/pritunl-endpoint/utils"
-	"github.com/sirupsen/logrus"
+	"github.com/pritunl/tools/logger"
 	"golang.org/x/crypto/nacl/box"
 )
 
@@ -36,6 +37,8 @@ const (
 	endpointWriteTimeout = 10 * time.Second
 	endpointPingInterval = 30 * time.Second
 	endpointPingWait     = 40 * time.Second
+	deflateType          = "deflate"
+	deflateMinSize       = 256
 )
 
 type Stream struct {
@@ -78,6 +81,10 @@ func (s *Stream) Init() (err error) {
 	return
 }
 
+func (s *Stream) Len() int {
+	return len(s.primary) + len(s.secondary)
+}
+
 func (s *Stream) Append(doc Doc) {
 	doc.SetTimestamp(time.Now().UTC())
 
@@ -91,7 +98,7 @@ func (s *Stream) Append(doc Doc) {
 
 func (s *Stream) AppendSecondary(doc Doc) {
 	if len(s.secondary) > secondaryBufferSize-100 {
-		logrus.WithFields(logrus.Fields{
+		logger.WithFields(logger.Fields{
 			"length": len(s.secondary),
 		}).Error("stream: Buffer full, dropping doc")
 		return
@@ -118,7 +125,7 @@ func (s *Stream) RecoverBuffer() {
 
 	for doc := range s.writingPresent {
 		if len(s.secondary) > secondaryBufferSize-100 {
-			logrus.WithFields(logrus.Fields{
+			logger.WithFields(logger.Fields{
 				"length": len(s.secondary),
 			}).Error("stream: Buffer full on recover present, dropping doc")
 			break
@@ -128,7 +135,7 @@ func (s *Stream) RecoverBuffer() {
 	}
 	for doc := range s.writingPast {
 		if len(s.secondary) > secondaryBufferSize-100 {
-			logrus.WithFields(logrus.Fields{
+			logger.WithFields(logger.Fields{
 				"length": len(s.secondary),
 			}).Error("stream: Buffer full on recover past, dropping doc")
 			break
@@ -140,6 +147,39 @@ func (s *Stream) RecoverBuffer() {
 	s.writingTimestamp = time.Now()
 	s.writingPast = make(chan Doc, writingBufferSize)
 	s.writingPresent = make(chan Doc, writingBufferSize)
+}
+
+func deflate(data []byte) (deflated []byte, err error) {
+	buf := &bytes.Buffer{}
+	buf.Write([]byte(deflateType + ":"))
+
+	writer, err := flate.NewWriter(buf, flate.DefaultCompression)
+	if err != nil {
+		err = &errortypes.WriteError{
+			errors.Wrap(err, "stream: Failed to create deflate writer"),
+		}
+		return
+	}
+
+	_, err = writer.Write(data)
+	if err != nil {
+		err = &errortypes.WriteError{
+			errors.Wrap(err, "stream: Failed to write deflate"),
+		}
+		return
+	}
+
+	err = writer.Close()
+	if err != nil {
+		err = &errortypes.WriteError{
+			errors.Wrap(err, "stream: Failed to close deflate writer"),
+		}
+		return
+	}
+
+	deflated = buf.Bytes()
+
+	return
 }
 
 func (s *Stream) WriteDoc(conn *websocket.Conn, doc Doc) (err error) {
@@ -162,6 +202,19 @@ func (s *Stream) WriteDoc(conn *websocket.Conn, doc Doc) (err error) {
 		return
 	}
 
+	msgData := msg.Bytes()
+	if len(msgData) >= deflateMinSize {
+		deflated, e := deflate(msgData)
+		if e != nil {
+			err = e
+			return
+		}
+
+		if len(deflated) < len(msgData) {
+			msgData = deflated
+		}
+	}
+
 	encMsg, err := utils.RandBytes(24)
 	if err != nil {
 		return
@@ -169,7 +222,7 @@ func (s *Stream) WriteDoc(conn *websocket.Conn, doc Doc) (err error) {
 	var nonceAr [24]byte
 	copy(nonceAr[:], encMsg)
 
-	encMsg = box.Seal(encMsg, msg.Bytes(), &nonceAr,
+	encMsg = box.Seal(encMsg, msgData, &nonceAr,
 		&s.serverPubKey, &s.clientPrivKey)
 
 	_, err = w.Write(encMsg)
@@ -253,7 +306,7 @@ func (s *Stream) Conn() (err error) {
 			errData := &errortypes.ErrorData{}
 			e := json.NewDecoder(res.Body).Decode(errData)
 			if e == nil {
-				logrus.WithFields(logrus.Fields{
+				logger.WithFields(logger.Fields{
 					"error_code": errData.Error,
 					"error_msg":  errData.Message,
 				}).Error("endpoint: Communicate error")
@@ -308,7 +361,7 @@ func (s *Stream) Conn() (err error) {
 					errors.Wrap(err, "stream: Failed to read message"),
 				}
 
-				logrus.WithFields(logrus.Fields{
+				logger.WithFields(logger.Fields{
 					"error": err,
 				}).Error("stream: Failed to read message")
 
@@ -319,7 +372,7 @@ func (s *Stream) Conn() (err error) {
 			if msgType == websocket.TextMessage {
 				err = s.LoadConf(msgByte)
 				if err != nil {
-					logrus.WithFields(logrus.Fields{
+					logger.WithFields(logger.Fields{
 						"error": err,
 					}).Error("stream: Failed to load conf")
 					err = nil
@@ -420,7 +473,7 @@ func (s *Stream) Run() {
 	for {
 		err := s.Conn()
 		if err != nil {
-			logrus.WithFields(logrus.Fields{
+			logger.WithFields(logger.Fields{
 				"error": err,
 			}).Error("stream: stream conn error")
 		}
