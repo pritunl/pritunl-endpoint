@@ -34,7 +34,7 @@ func GetMdadmStates() (states []*MdadmState, err error) {
 		}
 
 		fields := strings.Fields(line)
-		if len(fields) < 3 {
+		if len(fields) < 4 {
 			continue
 		}
 
