@@ -10,7 +10,7 @@ import (
 	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/command"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
-	"github.com/sirupsen/logrus"
+	"github.com/pritunl/tools/logger"
 )
 
 func Exec(name string, arg ...string) (err error) {
@@ -237,7 +237,7 @@ func ExecInputOutputCombindLogged(input, name string, arg ...string) (
 			errors.Wrapf(err, "utils: Failed to exec '%s'", name),
 		}
 
-		logrus.WithFields(logrus.Fields{
+		logger.WithFields(logger.Fields{
 			"output":       output,
 			"error_output": errOutput,
 			"cmd":          name,
@@ -249,7 +249,7 @@ func ExecInputOutputCombindLogged(input, name string, arg ...string) (
 	}
 
 	if wrErr != nil {
-		logrus.WithFields(logrus.Fields{
+		logger.WithFields(logger.Fields{
 			"output":       output,
 			"error_output": errOutput,
 			"cmd":          name,
@@ -334,7 +334,7 @@ func ExecOutputLogged(ignores []string, name string, arg ...string) (
 			errors.Wrapf(err, "utils: Failed to exec '%s'", name),
 		}
 
-		logrus.WithFields(logrus.Fields{
+		logger.WithFields(logger.Fields{
 			"output":       output,
 			"error_output": errOutput,
 			"cmd":          name,
@@ -390,7 +390,7 @@ func ExecCombinedOutputLogged(ignores []string, name string, arg ...string) (
 			errors.Wrapf(err, "utils: Failed to exec '%s'", name),
 		}
 
-		logrus.WithFields(logrus.Fields{
+		logger.WithFields(logger.Fields{
 			"output": output,
 			"cmd":    name,
 			"arg":    arg,
