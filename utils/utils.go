@@ -68,7 +68,7 @@ func GetLogPath() (pth string) {
 
 		pth = filepath.Join(pth, "pritunl-endpoint.log")
 		break
-	case "linux", "darwin":
+	case "linux", "darwin", "freebsd":
 		pth = filepath.Join(string(filepath.Separator),
 			"var", "log", "pritunl-endpoint.log")
 		break
@@ -110,7 +110,7 @@ func GetLogPath2() (pth string) {
 
 		pth = filepath.Join(pth, "pritunl-endpoint.log.1")
 		break
-	case "linux", "darwin":
+	case "linux", "darwin", "freebsd":
 		pth = filepath.Join(string(filepath.Separator),
 			"var", "log", "pritunl-endpoint.log.1")
 		break
