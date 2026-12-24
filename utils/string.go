@@ -1,6 +1,8 @@
 package utils
 
 import (
+	"strings"
+
 	"github.com/dropbox/godropbox/container/set"
 )
 
@@ -74,6 +76,7 @@ var safeChars = set.NewSet(
 	'/',
 	',',
 	'.',
+	':',
 	'~',
 	'@',
 	'#',
@@ -91,12 +94,12 @@ func FilterStr(s string, n int) string {
 		s = s[:n]
 	}
 
-	ns := ""
+	var ns strings.Builder
 	for _, c := range s {
 		if safeChars.Contains(c) {
-			ns += string(c)
+			ns.WriteString(string(c))
 		}
 	}
 
-	return ns
+	return ns.String()
 }
