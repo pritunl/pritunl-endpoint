@@ -6,9 +6,9 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/config"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
+	"github.com/pritunl/tools/errors"
 	"github.com/pritunl/tools/logger"
 )
 

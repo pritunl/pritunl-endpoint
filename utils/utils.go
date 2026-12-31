@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/constants"
+	"github.com/pritunl/tools/errors"
 )
 
 func Uuid() (id string) {

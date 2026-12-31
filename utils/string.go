@@ -3,7 +3,7 @@ package utils
 import (
 	"strings"
 
-	"github.com/dropbox/godropbox/container/set"
+	"github.com/pritunl/tools/set"
 )
 
 var safeChars = set.NewSet(

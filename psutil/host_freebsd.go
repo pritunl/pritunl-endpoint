@@ -4,8 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
+	"github.com/pritunl/tools/errors"
 	"golang.org/x/sys/unix"
 )
 

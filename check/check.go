@@ -6,10 +6,10 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
 	"github.com/pritunl/pritunl-endpoint/input"
 	"github.com/pritunl/pritunl-endpoint/stream"
+	"github.com/pritunl/tools/errors"
 	"github.com/pritunl/tools/logger"
 )
 

@@ -1,13 +1,13 @@
 package utils
 
 import (
-	"github.com/dropbox/godropbox/errors"
+	"github.com/pritunl/tools/errors"
 )
 
 type CommandError struct {
-	errors.DropboxError
+	errors.StackError
 }
 
 type IoError struct {
-	errors.DropboxError
+	errors.StackError
 }

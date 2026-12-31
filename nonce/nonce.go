@@ -1,9 +1,9 @@
 package nonce
 
 import (
-	"github.com/dropbox/godropbox/container/set"
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
+	"github.com/pritunl/tools/errors"
+	"github.com/pritunl/tools/set"
 )
 
 var nonces = set.NewSet()

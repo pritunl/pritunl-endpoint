@@ -4,8 +4,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
+	"github.com/pritunl/tools/errors"
 )
 
 func kernelRelease() (release string, err error) {

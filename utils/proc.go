@@ -7,9 +7,9 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/command"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
+	"github.com/pritunl/tools/errors"
 	"github.com/pritunl/tools/logger"
 )
 

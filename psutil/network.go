@@ -1,8 +1,8 @@
 package psutil
 
 import (
-	"github.com/dropbox/godropbox/container/set"
 	"github.com/pritunl/pritunl-endpoint/metric"
+	"github.com/pritunl/tools/set"
 )
 
 type networkStat struct {

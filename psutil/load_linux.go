@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
 	"github.com/pritunl/pritunl-endpoint/utils"
+	"github.com/pritunl/tools/errors"
 )
 
 func LoadAverage() (ld *LoadStat, err error) {

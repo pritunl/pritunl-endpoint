@@ -4,7 +4,6 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/dropbox/godropbox/container/set"
 	"github.com/pritunl/pritunl-endpoint/config"
 	"github.com/pritunl/pritunl-endpoint/input"
 	"github.com/pritunl/pritunl-endpoint/kmsg"
@@ -12,6 +11,7 @@ import (
 	"github.com/pritunl/pritunl-endpoint/stream"
 	"github.com/pritunl/pritunl-endpoint/telemetry"
 	"github.com/pritunl/tools/logger"
+	"github.com/pritunl/tools/set"
 )
 
 const (

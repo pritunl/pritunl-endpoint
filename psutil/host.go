@@ -5,8 +5,8 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
+	"github.com/pritunl/tools/errors"
 )
 
 func GetHostname() (hostname string, err error) {

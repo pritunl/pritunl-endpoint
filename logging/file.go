@@ -5,9 +5,9 @@ import (
 	"os"
 	"sync"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
 	"github.com/pritunl/pritunl-endpoint/utils"
+	"github.com/pritunl/tools/errors"
 	"github.com/pritunl/tools/logger"
 )
 

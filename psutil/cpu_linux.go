@@ -5,8 +5,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
+	"github.com/pritunl/tools/errors"
 )
 
 func cpuTimes() (total, idle uint64, err error) {

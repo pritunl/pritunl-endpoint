@@ -4,9 +4,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
 	"github.com/pritunl/pritunl-endpoint/utils"
+	"github.com/pritunl/tools/errors"
 )
 
 func GetBoottime() (boottime time.Time, err error) {

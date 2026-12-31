@@ -5,10 +5,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
 	"github.com/pritunl/pritunl-endpoint/metric"
 	"github.com/pritunl/pritunl-endpoint/utils"
+	"github.com/pritunl/tools/errors"
 	"golang.org/x/sys/unix"
 )
 

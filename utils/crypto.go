@@ -9,8 +9,8 @@ import (
 	mathrand "math/rand"
 	"regexp"
 
-	"github.com/dropbox/godropbox/errors"
 	"github.com/pritunl/pritunl-endpoint/errortypes"
+	"github.com/pritunl/tools/errors"
 )
 
 var (

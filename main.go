@@ -17,6 +17,8 @@ import (
 	"github.com/pritunl/tools/logger"
 )
 
+// TODO smartctl monitor
+
 const help = `
 Usage: pritunl-endpoint COMMAND
 
